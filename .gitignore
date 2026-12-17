@@ -5,8 +5,7 @@ node_modules/
 dist/
 .vercel/
 
-# Environment files (never commit secrets)
-.env
+# Local environment overrides (never commit local overrides)
 .env.local
 .env.*.local
 
