@@ -5,7 +5,7 @@ import { createLoginHandler } from '../api/auth/login.js';
 import { createLogoutHandler } from '../api/auth/logout.js';
 import { createSessionHandler } from '../api/auth/session.js';
 import { createMessagesHandler } from '../api/messages/index.js';
-import { ConfigError } from '../api/_lib/config.js';
+import { ConfigError, getConfig, parseDotEnv } from '../api/_lib/config.js';
 import { LoginRateLimiter } from '../api/_lib/rateLimit.js';
 import { MemoryMessageStore } from '../api/_lib/storage/memory.js';
 
@@ -226,4 +226,14 @@ test('missing server config fails closed without exposing sensitive values', asy
   await loginHandler(createMockReq({ method: 'POST', body: { password: 'anything' } }), res);
   assert.equal(res.statusCode, 500);
   assert.equal(res.json().error, 'Server configuration error.');
+});
+
+test('parseDotEnv and getConfig fall back to .env when process.env lacks keys', () => {
+  const parsed = parseDotEnv('# comment\nAPP_ACCESS_PASSWORD="123"\nSESSION_SECRET=\'abc\'\n');
+  assert.equal(parsed.APP_ACCESS_PASSWORD, '123');
+  assert.equal(parsed.SESSION_SECRET, 'abc');
+
+  const cfg = getConfig();
+  assert.equal(cfg.accessPassword, '123');
+  assert.equal(cfg.sessionSecret, '123');
 });
